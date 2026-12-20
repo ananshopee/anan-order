@@ -7,6 +7,11 @@
   <meta name="description" content="請輸入蝦皮訂單編號查詢狀態" />
   <meta name="theme-color" content="#ee4d2d" />
 
+  <!-- 可愛圓體與繁中字型（Google Fonts） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+
   <!-- 分頁小圖與主畫面圖示 -->
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-ios.jpg" />
@@ -23,7 +28,10 @@
   <meta name="twitter:image" content="https://ananshopee.github.io/anan-order/og-cover.jpg" />
 
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -43,8 +51,23 @@
       padding: 28px 24px;
       box-shadow: 0 12px 30px rgba(238, 77, 45, 0.08);
     }
-    .brand { font-size: 28px; font-weight: 800; letter-spacing: 0.08em; color: #ec4899; text-align: center; margin-bottom: 4px; }
-    h1 { margin: 0 0 8px; font-size: 30px; text-align: center; color: #ee4d2d; }
+    .brand {
+      font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ec4899;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+      color: #ee4d2d;
+    }
     .note { font-size: 13px; color: #666; text-align: center; margin-bottom: 20px; line-height: 1.5; }
 
     /* 淺色輸入框＋放大鏡 */
@@ -79,6 +102,7 @@
       resize: vertical;
       min-height: 24px;
       max-height: 160px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 15px;
       line-height: 1.5;
       color: #1e293b;
@@ -87,6 +111,7 @@
       margin: 0;
     }
     textarea::placeholder {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #94a3b8;
       text-transform: none;
     }
