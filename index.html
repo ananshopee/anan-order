@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安安陪你買｜訂單狀態查詢</title>
+  <meta name="description" content="請輸入蝦皮訂單編號查詢狀態（每日早上10點更新前一日訂單狀態）" />
+  <meta name="theme-color" content="#ee4d2d" />
+
+  <!-- 分頁小圖與主畫面圖示 -->
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-ios.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- 社群分享預覽（Open Graph） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="安安陪你買｜訂單狀態查詢" />
+  <meta property="og:description" content="請輸入蝦皮訂單編號查詢狀態（每日早上10點更新前一日訂單狀態）" />
+  <meta property="og:image" content="https://anan-order.pages.dev/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="安安陪你買｜訂單狀態查詢" />
+  <meta name="twitter:description" content="請輸入蝦皮訂單編號查詢狀態（每日早上10點更新前一日訂單狀態）" />
+  <meta name="twitter:image" content="https://anan-order.pages.dev/og-cover.jpg" />
+
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 24px 16px; background: #f5f7fa; color: #333; display: flex; justify-content: center; }
+    .card { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: 0.08em; color: #ec4899; text-align: center; margin-bottom: 4px; }
+    h1 { margin: 0 0 8px; font-size: 26px; text-align: center; color: #ee4d2d; }
+    .note { font-size: 13px; color: #666; text-align: center; margin-bottom: 20px; line-height: 1.5; }
+
+    /* 淺色輸入框＋放大鏡 */
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+    .input-wrapper:focus-within {
+      background: #fff;
+      border-color: #ee4d2d;
+      box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.1);
+    }
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: #94a3b8;
+      margin-right: 10px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: vertical;
+      min-height: 24px;
+      max-height: 160px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #1e293b;
+      text-transform: uppercase;
+      padding: 0;
+      margin: 0;
+    }
+    textarea::placeholder {
+      color: #94a3b8;
+      text-transform: none;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    button { width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: bold; color: #fff; background: #ee4d2d; border: none; border-radius: 10px; cursor: pointer; transition: opacity 0.2s; }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    #resultList { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .result { padding: 14px 16px; border-radius: 10px; line-height: 1.65; font-size: 14px; text-align: center; }
+    .result.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .result.err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .status-badge { display: inline-block; padding: 2px 10px; border-radius: 6px; background: #ee4d2d; color: #fff; font-weight: bold; font-size: 13px; margin-left: 4px; }
+    .status-badge-err { display: inline-block; padding: 2px 10px; border-radius: 6px; background: #dc2626; color: #fff; font-weight: bold; font-size: 13px; margin-left: 4px; }
+    .sub-note { display: block; margin-top: 6px; font-size: 13px; color: #7f1d1d; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">安安陪你買</div>
+    <h1>訂單狀態查詢</h1>
+    <div class="note">
+      請輸入蝦皮訂單編號查詢狀態<br />
+      （每日早上10點更新前一日訂單狀態）
+    </div>
+
+    <div class="input-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <textarea id="orderInput" rows="1" placeholder="輸入蝦皮訂單編號" oninput="handleOrderInput(this)" onkeydown="handleKeyDown(event)"></textarea>
+    </div>
+    <div class="hint">可一次貼上多筆（滿 14 碼自動換行）</div>
+
+    <button id="searchBtn" onclick="searchOrder()">查詢訂單</button>
+    <div id="resultList"></div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxGG5F7_W5F_HxzPSvguseW-_b03bPtU5YTGHZZ91HS7LyYigjHXKew7kVpcjyYG-L3/exec';
+
+    // 輸入時自動轉大寫、清符號，滿 14 碼自動換行
+    function handleOrderInput(el) {
+      const start = el.selectionStart;
+      const isAtEnd = start === el.value.length;
+
+      const rawLines = el.value.toUpperCase().split('\n');
+      const formattedLines = [];
+
+      rawLines.forEach((line, idx) => {
+        const cleaned = line.replace(/[^A-Z0-9]/g, '');
+        if (!cleaned) {
+          if (idx < rawLines.length - 1) formattedLines.push('');
+          return;
+        }
+
+        const chunks = cleaned.match(/.{1,14}/g) || [cleaned];
+        chunks.forEach((chunk, cIdx) => {
+          formattedLines.push(chunk);
+          if (idx === rawLines.length - 1 && cIdx === chunks.length - 1 && chunk.length === 14 && isAtEnd) {
+            formattedLines.push('');
+          }
+        });
+      });
+
+      const nextVal = formattedLines.join('\n');
+      if (el.value !== nextVal) {
+        el.value = nextVal;
+        if (isAtEnd) {
+          el.selectionStart = el.selectionEnd = nextVal.length;
+        }
+      }
+
+      autoResize(el);
+    }
+
+    // 輸入多行時自動長高
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    // 按 Enter 直接查詢，Shift + Enter 換行
+    function handleKeyDown(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        searchOrder();
+      }
+    }
+
+    function appendResultCard(container, type, renderFn) {
+      const card = document.createElement('div');
+      card.className = `result ${type}`;
+      renderFn(card);
+      container.appendChild(card);
+    }
+
+    function parseNotFoundMessage(rawMsg) {
+      const cleaned = String(rawMsg || '').trim();
+
+      const splitIdx = cleaned.indexOf('若為剛下單');
+      if (splitIdx !== -1) {
+        const head = cleaned.slice(0, splitIdx).replace(/[。！!，,\s]+$/, '').trim() || '查無訂單';
+        const tail = cleaned.slice(splitIdx).trim();
+        return { head, tail };
+      }
+
+      if (!cleaned || cleaned === '查無此訂單編號') {
+        return {
+          head: '查無訂單',
+          tail: '若為剛下單，請於隔日\n早上10點資料更新後再查詢🫶🏻'
+        };
+      }
+
+      return { head: '查無訂單', tail: cleaned };
+    }
+
+    async function searchOrder() {
+      const inputEl = document.getElementById('orderInput');
+      const raw = inputEl.value.trim();
+      const btn = document.getElementById('searchBtn');
+      const list = document.getElementById('resultList');
+
+      list.textContent = '';
+
+      if (!raw) {
+        appendResultCard(list, 'err', el => { el.textContent = '請先輸入訂單編號'; });
+        return;
+      }
+
+      // 支援換行、空白、全形/半形逗號或頓號分隔，並去除重複單號
+      const orderIds = [...new Set(
+        raw.split(/[\s,，、;；]+/)
+           .map(s => s.trim().toUpperCase())
+           .filter(Boolean)
+      )];
+
+      if (orderIds.length === 0) {
+        appendResultCard(list, 'err', el => { el.textContent = '請先輸入訂單編號'; });
+        return;
+      }
+
+      // 非 14 碼防呆提醒（仍會照常查詢）
+      const invalidIds = orderIds.filter(id => id.length !== 14);
+      if (invalidIds.length > 0) {
+        appendResultCard(list, 'err', el => {
+          el.textContent = `以下單號不是 14 碼，仍會一併查詢：${invalidIds.join('、')}`;
+        });
+      }
+
+      btn.disabled = true;
+      btn.textContent = orderIds.length > 1 ? `查詢中（共 ${orderIds.length} 筆）...` : '查詢中...';
+
+      try {
+        const results = await Promise.all(
+          orderIds.map(async (orderId) => {
+            try {
+              const res = await fetch(`${GAS_API_URL}?orderId=${encodeURIComponent(orderId)}`);
+              const data = await res.json();
+              return { orderId, ok: true, data };
+            } catch (err) {
+              return { orderId, ok: false };
+            }
+          })
+        );
+
+        results.forEach(({ orderId, ok, data }) => {
+          if (!ok) {
+            appendResultCard(list, 'err', el => {
+              el.append('目前狀態：');
+              const badge = document.createElement('span');
+              badge.className = 'status-badge-err';
+              badge.textContent = '連線失敗';
+              const strong = document.createElement('strong');
+              strong.textContent = orderId;
+              el.append(badge, document.createElement('br'), '訂單編號：', strong, document.createElement('br'), '請稍後再試');
+            });
+            return;
+          }
+
+          if (data.found) {
+            appendResultCard(list, 'ok', el => {
+              el.append('目前狀態：');
+              const badge = document.createElement('span');
+              badge.className = 'status-badge';
+              badge.textContent = data.status;
+              const strong = document.createElement('strong');
+              strong.textContent = data.orderId;
+              el.append(badge, document.createElement('br'), '訂單編號：', strong);
+            });
+          } else {
+            appendResultCard(list, 'err', el => {
+              const { head, tail } = parseNotFoundMessage(data.message);
+              el.append('目前狀態：');
+              const badge = document.createElement('span');
+              badge.className = 'status-badge-err';
+              badge.textContent = head;
+              const strong = document.createElement('strong');
+              strong.textContent = orderId;
+              el.append(badge, document.createElement('br'), '訂單編號：', strong);
+
+              if (tail) {
+                const sub = document.createElement('span');
+                sub.className = 'sub-note';
+                sub.textContent = tail;
+                el.append(sub);
+              }
+            });
+          }
+        });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '查詢訂單';
+      }
+    }
+  </script>
+</body>
+</html>
